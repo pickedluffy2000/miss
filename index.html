@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Saudade da Minha Namorada</title>
+  <meta name="description" content="Um site em um único arquivo HTML+CSS sobre a saudade que eu sinto de você."/>
+  <style>
+    /* ====== Reset + base ====== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; padding: 0; }
+    :root{
+      --bg: #0f1227;
+      --bg-2: #1b1f3a;
+      --accent: #ff5c9a;
+      --accent-2: #ffb4d3;
+      --text: #f6f7fb;
+      --muted: #b9bdd6;
+      --glass: rgba(255,255,255,.06);
+      --glow: 0 0 24px rgba(255, 92, 154, .45);
+      --radius: 18px;
+    }
+    body{
+      color: var(--text);
+      font: 400 16px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(160deg, #0d1022, var(--bg));
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* ====== Floating hearts background ====== */
+    .hearts{ position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .heart{ position: absolute; width: 14px; height: 14px; transform: rotate(-45deg); opacity: .18; }
+    .heart::before, .heart::after{ content: ""; position: absolute; width: 14px; height: 14px; background: var(--accent); border-radius: 50%; }
+    .heart::before{ top: -7px; left: 0; }
+    .heart::after{ left: 7px; top: 0; }
+    .heart{ background: var(--accent); border-radius: 3px; animation: rise var(--t) linear infinite; filter: blur(.2px); }
+    @keyframes rise{ to{ transform: translateY(-120vh) rotate(-45deg); opacity: 0; } }
+
+    /* ====== Layout ====== */
+    .wrap{ position: relative; z-index: 1; max-width: 100%; margin: 0 auto; padding: 20px 14px 60px; }
+
+    header{ display: grid; gap: 14px; place-items: center; text-align: center; padding: 20px; border-radius: var(--radius); background: linear-gradient(180deg, var(--glass), transparent); outline: 1px solid rgba(255,255,255,.06); box-shadow: var(--glow); }
+    header h1{ margin: 0; font-size: clamp(22px, 7vw, 42px); line-height: 1.2; }
+    header p{ margin: 0; color: var(--muted); font-size: clamp(14px, 4vw, 18px); }
+
+    .grid{ display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 24px; }
+    .card{ background: linear-gradient(180deg, var(--glass), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.06); border-radius: var(--radius); padding: 18px; backdrop-filter: blur(6px); box-shadow: 0 4px 20px rgba(0,0,0,.25); }
+
+    @media (min-width: 768px){
+      .grid{ grid-template-columns: repeat(12, 1fr); }
+      .card.span-6{ grid-column: span 6; }
+      .card.span-4{ grid-column: span 4; }
+      .card.span-8{ grid-column: span 8; }
+      .card.span-12{ grid-column: span 12; }
+    }
+
+    h2{ margin: 0 0 8px; font-size: clamp(18px, 5vw, 26px); }
+    .muted{ color: var(--muted); font-size: .95rem; }
+
+    /* ====== Poema ====== */
+    details{ border-radius: 14px; border: 1px dashed rgba(255,255,255,.15); padding: 14px; transition: all .35s ease; }
+    details[open]{ background: rgba(255,255,255,.03); box-shadow: inset 0 0 40px rgba(255,255,255,.03); }
+    summary{ cursor: pointer; list-style: none; font-weight: 600; }
+    summary::-webkit-details-marker{ display: none; }
+
+    /* ====== Botões ====== */
+    .btns{ display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+    @media (min-width: 500px){ .btns{ flex-direction: row; flex-wrap: wrap; } }
+    .btn{ padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,.12); text-decoration: none; color: var(--text); background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)); box-shadow: var(--glow); transition: transform .15s ease; font-weight: 600; text-align: center; }
+    .btn:hover{ transform: translateY(-2px); }
+    .pill{ display: inline-block; padding: 2px 10px; font-size: 12px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); }
+
+    /* ====== Álbum ====== */
+    .carousel{ position: relative; overflow: hidden; border-radius: 16px; border: 1px solid rgba(255,255,255,.08); }
+    .slides{ display: grid; grid-auto-flow: column; grid-auto-columns: 100%; transition: transform .7s ease; }
+    .slide{ min-height: 220px; display: grid; place-items: center; }
+    .slide img{ width: 100%; height: auto; border-radius: 14px; object-fit: cover; }
+
+    .nav{ display: flex; justify-content: center; gap: 8px; padding: 8px; }
+    .dot{ width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); }
+    input[type="radio"]{ display:none; }
+    #s1:checked ~ .slides{ transform: translateX(0%); }
+    #s2:checked ~ .slides{ transform: translateX(-100%); }
+    #s3:checked ~ .slides{ transform: translateX(-200%); }
+    #s4:checked ~ .slides{ transform: translateX(-300%); }
+    #s1:checked ~ .nav label[for="s1"],
+    #s2:checked ~ .nav label[for="s2"],
+    #s3:checked ~ .nav label[for="s3"],
+    #s4:checked ~ .nav label[for="s4"]{ background: var(--accent); box-shadow: var(--glow); border-color: transparent; }
+
+    /* ====== Carta ====== */
+    .envelope{ position: relative; background: linear-gradient(180deg, #1a1e39, #141731); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 18px; overflow: hidden; }
+    .seal{ position: absolute; right: 12px; top: 12px; width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, var(--accent), #c21d67); box-shadow: var(--glow); display: grid; place-items: center; font-size: 20px; }
+
+    footer{ margin-top: 24px; text-align: center; color: var(--muted); font-size: .85rem; }
+
+    .quote{ font-size: clamp(15px, 4vw, 18px); margin: 0; }
+    .quote em{ color: var(--accent-2); font-style: normal; text-shadow: 0 0 10px rgba(255,180,211,.25); }
+
+    :focus-visible{ outline: 2px dashed var(--accent-2); outline-offset: 4px; border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <!-- corações flutuantes -->
+  <div class="hearts" aria-hidden="true">
+    <div class="heart" style="left:10%; bottom:-10vh; --t:16s"></div>
+    <div class="heart" style="left:30%; bottom:-12vh; --t:20s"></div>
+    <div class="heart" style="left:50%; bottom:-8vh; --t:18s"></div>
+    <div class="heart" style="left:70%; bottom:-9vh; --t:22s"></div>
+    <div class="heart" style="left:90%; bottom:-7vh; --t:19s"></div>
+  </div>
+
+  <main class="wrap">
+    <header>
+      <span class="pill">feito com saudade</span>
+      <h1>Quando a saudade aperta, eu crio universos pra te alcançar</h1>
+      <p>Um cantinho inteiro em um arquivo só — para dizer o óbvio: <strong>eu te amo</strong>.</p>
+      <div class="btns">
+        <a class="btn" href="#poema">Ler um poema</a>
+        <a class="btn" href="#album">Ver lembranças</a>
+        <a class="btn" href="#carta">Abrir a carta</a>
+      </div>
+    </header>
+
+    <section id="poema" class="grid">
+      <article class="card span-8">
+        <h2>Poema que escrevi pensando você</h2>
+        <p class="muted">Pequenas rimas.</p>
+        <details open>
+          <summary>"Manual de Sobrevivência em Dias de Saudade"</summary>
+          <div style="margin-top:10px">
+            <p class="quote">1) Respirar contando <em>até seu nome</em>.</p>
+            <p class="quote">2) Guardar no bolso um sorriso que você me deu.</p>
+            <p class="quote">3) Lembrar que o tempo é ponte: cada minuto me leva até você.</p>
+            <p class="quote">4) Se a noite doer, acendo estrelas no teto com pensamento em você.</p>
+            <p class="quote">5) promessa séria: eu te encontro em cada amanhã em meu coração.</p>
+          </div>
+        </details>
+      </article>
+
+      <aside class="card span-4">
+        <h2>Botões de emergência emocional</h2>
+        <p class="muted">Aperte para pegar carona nos meus pensamentos.</p>
+        <div class="btns">
+          <a class="btn" href="#">💌 te mando um abraço mental</a>
+          <a class="btn" href="#">🎧 nossa música imaginária</a>
+          <a class="btn" href="#">🌙 boa noite com beijo na testa</a>
+        </div>
+      </aside>
+    </section>
+
+    <section id="album" class="grid">
+      <article class="card span-12 carousel">
+        <h2 style="padding: 0 14px 8px">Álbum da saudade</h2>
+        <input type="radio" name="s" id="s1" checked>
+        <input type="radio" name="s" id="s2">
+        <input type="radio" name="s" id="s3">
+        <input type="radio" name="s" id="s4">
+
+        <div class="slides">
+          <div class="slide"><img src="./brenda.jpg" alt="Foto 1"></div>
+          <div class="slide"><img src="./brenda2.jpg" alt="Foto 2"></div>
+          <div class="slide"><img src="./brenda3.jpg" alt="Foto 3"></div>
+          <div class="slide"><img src="./brenda4.jpg" alt="Foto 4"></div>
+        </div>
+        <div class="nav">
+          <label class="dot" for="s1"></label>
+          <label class="dot" for="s2"></label>
+          <label class="dot" for="s3"></label>
+          <label class="dot" for="s4"></label>
+        </div>
+      </article>
+    </section>
+
+    <section id="carta" class="grid">
+      <article class="card span-12 envelope">
+        <div class="seal">💗</div>
+        <h2>Uma carta que cabe na palma da mão</h2>
+        <p>Oi, meu amor. Escrevo daqui, do lado de dentro da saudade, pra te dizer que tenho cuidado de todas as pequenas coisas que lembram você.</p>
+        <p>Guardei sua risada numa gaveta sem chave, colecionei seus jeitos de falar e pendurei no meu peito uma placa de <em>não vejo</em>, a hora de te ver.</p>
+        <p>Se o mundo for um pouco demais hoje, me chama. Eu chego pelo atalho dos seus olhos. Sempre chego.</p>
+        <p>Com amor, de quem conta as horas só pra te encontrar de novo. ❤</p>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card span-6">
+        <h2>Promessas de travesseiro</h2>
+        <p class="muted">Coisas que eu repito baixinho antes de dormir:</p>
+        <p class="quote">• Cuidar de você no que der e vier.</p>
+        <p class="quote">• Te tirar do CLT KKKKKKK.</p>
+        <p class="quote">• Te amar eternamente.</p>
+      </article>
+    </section>
+
+    <footer>
+      Feito com muita saudade e amor, estou ansioso para sábado.
+    </footer>
+  </main>
+</body>
+</html>
